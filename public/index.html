@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SPIKAPP — Practice That Hits Different</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root {
     --bg: #f2ede3;
@@ -167,7 +168,6 @@
      MARCELA
   ══════════════════════════════════════════════ */
 
-  /* Floating avatar */
   #marcela-widget {
     position: fixed; bottom: 28px; right: 28px; z-index: 1000;
     display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
@@ -177,22 +177,19 @@
     width: 62px; height: 62px; border-radius: 50%;
     background: var(--accent); border: 3px solid var(--accent2);
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default; transition: transform 0.2s, box-shadow 0.2s;
     box-shadow: 0 4px 20px rgba(30,107,58,0.35);
     font-size: 28px; user-select: none; flex-shrink: 0;
   }
-  .marcela-avatar:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(30,107,58,0.45); }
   .marcela-avatar.bounce { animation: avatarBounce 0.5s ease; }
   @keyframes avatarBounce { 0%,100%{transform:scale(1)} 40%{transform:scale(1.18)} 70%{transform:scale(0.94)} }
 
-  /* Speech bubble */
   .marcela-bubble {
     background: #fff; border: 1.5px solid var(--border);
     border-radius: 14px 14px 4px 14px;
-    padding: 12px 16px; max-width: 220px;
+    padding: 12px 16px; max-width: 230px;
     font-size: 14px; line-height: 1.5; color: var(--text);
     box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-    cursor: pointer;
     animation: bubbleIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
     position: relative;
   }
@@ -201,68 +198,6 @@
   .marcela-bubble .bubble-close { position:absolute; top:6px; right:8px; font-size:14px; color:var(--muted); cursor:pointer; line-height:1; }
   .bubble-fade-out { animation: bubbleFadeOut 0.25s ease forwards; }
   @keyframes bubbleFadeOut { to { opacity:0; transform:scale(0.85) translateY(6px); } }
-
-  /* Chat panel */
-  #marcela-panel {
-    position: fixed; bottom: 104px; right: 28px; z-index: 999;
-    width: 340px; max-height: 520px;
-    background: #fff; border: 1.5px solid var(--border);
-    border-radius: 18px; box-shadow: 0 8px 40px rgba(0,0,0,0.14);
-    display: flex; flex-direction: column;
-    overflow: hidden;
-    transform: scale(0.85) translateY(20px); opacity: 0;
-    pointer-events: none;
-    transition: transform 0.25s cubic-bezier(0.34,1.4,0.64,1), opacity 0.2s;
-  }
-  #marcela-panel.open {
-    transform: scale(1) translateY(0); opacity: 1; pointer-events: all;
-  }
-
-  .panel-header {
-    background: var(--accent); color: #f2ede3;
-    padding: 16px 18px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;
-  }
-  .panel-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-  .panel-name { font-weight: 800; font-size: 15px; }
-  .panel-status { font-size: 12px; opacity: 0.8; }
-  .panel-close { margin-left: auto; cursor: pointer; font-size: 20px; opacity: 0.7; line-height: 1; }
-  .panel-close:hover { opacity: 1; }
-
-  .panel-messages {
-    flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    background: var(--bg);
-  }
-
-  .chat-msg { max-width: 82%; font-size: 14px; line-height: 1.5; }
-  .chat-msg.marcela { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 10px 14px; color: var(--text); }
-  .chat-msg.user { align-self: flex-end; background: var(--accent); color: #f2ede3; border-radius: 14px 14px 4px 14px; padding: 10px 14px; }
-  .chat-msg.typing { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 12px 16px; }
-  .typing-dots { display: flex; gap: 4px; }
-  .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: dot 1.2s infinite; }
-  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
-
-  .panel-input-row {
-    padding: 12px; border-top: 1px solid var(--surface2); display: flex; gap: 8px; flex-shrink: 0; background: #fff;
-  }
-  .panel-input {
-    flex: 1; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 14px; font-size: 14px;
-    color: var(--text); outline: none; font-family: inherit; resize: none; line-height: 1.4; max-height: 80px;
-  }
-  .panel-input:focus { border-color: var(--accent2); }
-  .panel-send {
-    width: 38px; height: 38px; background: var(--accent); border: none; border-radius: 10px;
-    color: #f2ede3; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; transition: background 0.15s; align-self: flex-end;
-  }
-  .panel-send:hover { background: var(--accent2); }
-  .panel-send:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .quick-chips { padding: 0 12px 10px; display: flex; flex-wrap: wrap; gap: 6px; background: #fff; }
-  .chip { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 20px; border: 1px solid var(--border); color: var(--accent); background: var(--bg); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-  .chip:hover { background: var(--accent); color: #f2ede3; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -410,27 +345,7 @@
 <!-- ═══ MARCELA WIDGET ═══════════════════════════════════════════ -->
 <div id="marcela-widget">
   <div id="marcela-bubble-slot"></div>
-  <div class="marcela-avatar" id="marcela-avatar" onclick="togglePanel()">🌿</div>
-</div>
-
-<!-- Marcela Chat Panel -->
-<div id="marcela-panel">
-  <div class="panel-header">
-    <div class="panel-avatar">🌿</div>
-    <div>
-      <div class="panel-name">Marcela</div>
-      <div class="panel-status" data-i18n="marcela_status">Tu tutora de presentaciones</div>
-    </div>
-    <span class="panel-close" onclick="togglePanel()">✕</span>
-  </div>
-  <div class="panel-messages" id="panel-messages"></div>
-  <div class="quick-chips" id="quick-chips"></div>
-  <div class="panel-input-row">
-    <textarea class="panel-input" id="panel-input" rows="1" data-i18n-placeholder="marcela_placeholder" placeholder="Pregúntale algo a Marcela…" onkeydown="handlePanelKey(event)"></textarea>
-    <button class="panel-send" id="panel-send-btn" onclick="sendToMarcela()">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill="currentColor"/></svg>
-    </button>
-  </div>
+  <div class="marcela-avatar" id="marcela-avatar">🌿</div>
 </div>
 
 <script>
@@ -526,12 +441,11 @@ function setLang(lang) {
   document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.dataset.i18nPlaceholder));
   if (state.recognition) state.recognition.lang = lang === 'es' ? 'es-ES' : 'en-US';
-  renderQuickChips();
 }
 
 // ── APP STATE ─────────────────────────────────────────────────
 const state = {
-  targetDuration: 180, topic: '', rubricFile: null, context: '',
+  targetDuration: 180, topic: '', rubricFile: null, rubricText: '', context: '',
   transcript: '', isRecording: false, elapsed: 0,
   timerInterval: null, recognition: null, finalTranscript: '', interimTranscript: '',
 };
@@ -555,12 +469,30 @@ document.querySelectorAll('.duration-btn').forEach(btn => {
 const uploadZone = document.getElementById('upload-zone');
 const rubricInput = document.getElementById('rubric-file');
 const fileNameEl = document.getElementById('file-name');
-rubricInput.addEventListener('change', (e) => {
-  const f = e.target.files[0];
-  if (f) { state.rubricFile = f; fileNameEl.textContent = '✓ ' + f.name; fileNameEl.style.display = 'block'; document.getElementById('upload-main-text').style.display = 'none'; }
-});
+async function handlePdfFile(f) {
+  if (!f || f.type !== 'application/pdf') return;
+  state.rubricFile = f;
+  fileNameEl.textContent = '✓ ' + f.name;
+  fileNameEl.style.display = 'block';
+  document.getElementById('upload-main-text').style.display = 'none';
+  // Extract text now so it's ready when analysis runs
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const arrayBuffer = await f.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let text = '';
+    for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(item => item.str).join(' ') + '\n';
+    }
+    state.rubricText = text.slice(0, 8000);
+  } catch { state.rubricText = ''; }
+}
+
+rubricInput.addEventListener('change', (e) => { handlePdfFile(e.target.files[0]); });
 ['dragover','dragleave'].forEach(evt => uploadZone.addEventListener(evt, e => { e.preventDefault(); uploadZone.classList.toggle('drag', evt==='dragover'); }));
-uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f && f.type==='application/pdf') { state.rubricFile = f; fileNameEl.textContent = '✓ ' + f.name; fileNameEl.style.display = 'block'; } });
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag'); handlePdfFile(e.dataTransfer.files[0]); });
 
 // ── SESSION START ─────────────────────────────────────────────
 function startSession() {
@@ -654,12 +586,21 @@ async function runAnalysis() {
   const el = document.getElementById('analysis-content');
   el.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('analyzing')}</p></div>`;
   try {
-    const fd = new FormData();
-    fd.append('transcript', state.transcript); fd.append('topic', state.topic);
-    fd.append('durationSeconds', state.elapsed.toString()); fd.append('targetDuration', state.targetDuration.toString());
-    fd.append('lang', currentLang);
-    if (state.rubricFile) fd.append('rubric', state.rubricFile);
-    const res = await fetch('/api/analyze', {method:'POST', body:fd});
+    const endpoint = typeof netlify !== 'undefined' || window.location.hostname !== 'localhost'
+      ? '/.netlify/functions/analyze'
+      : '/api/analyze';
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transcript: state.transcript,
+        topic: state.topic,
+        durationSeconds: state.elapsed,
+        targetDuration: state.targetDuration,
+        rubricText: state.rubricText || '',
+        lang: currentLang,
+      }),
+    });
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || 'Server error');
     renderAnalysis(data.analysis);
@@ -698,164 +639,49 @@ function renderAnalysis(a) {
 function fmtSecs(s) { return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`; }
 
 // ══════════════════════════════════════════════
-// MARCELA
+// MARCELA — solo burbujas de apoyo
 // ══════════════════════════════════════════════
-const marcelaState = { open: false, messages: [], loading: false, bubbleTimer: null, currentBubble: null };
+let marcelaBubbleTimer = null;
+let marcelaCurrentBubble = null;
 
-// Show a random speech bubble
 function showMarcelaBubble() {
-  const msgs = currentLang==='es' ? STRINGS.es.bubble_messages_es : STRINGS.en.bubble_messages_en;
+  const msgs = currentLang === 'es' ? STRINGS.es.bubble_messages_es : STRINGS.en.bubble_messages_en;
   const msg = msgs[Math.floor(Math.random() * msgs.length)];
   const slot = document.getElementById('marcela-bubble-slot');
 
-  // Remove existing bubble
-  if (marcelaState.currentBubble) {
-    marcelaState.currentBubble.remove();
-    marcelaState.currentBubble = null;
+  if (marcelaCurrentBubble) {
+    marcelaCurrentBubble.remove();
+    marcelaCurrentBubble = null;
   }
 
   const bubble = document.createElement('div');
   bubble.className = 'marcela-bubble';
   bubble.innerHTML = `<div class="bubble-name">Marcela</div><div>${msg}</div><span class="bubble-close" onclick="dismissBubble(event)">✕</span>`;
-  bubble.addEventListener('click', (e) => {
-    if (e.target.classList.contains('bubble-close')) return;
-    dismissBubble(e);
-    openPanel();
-  });
   slot.appendChild(bubble);
-  marcelaState.currentBubble = bubble;
+  marcelaCurrentBubble = bubble;
 
-  // Avatar bounce
   const avatar = document.getElementById('marcela-avatar');
   avatar.classList.add('bounce');
   setTimeout(() => avatar.classList.remove('bounce'), 600);
 
-  // Auto-dismiss after 8s
-  setTimeout(() => {
-    if (marcelaState.currentBubble === bubble) dismissBubble(null, bubble);
-  }, 8000);
+  setTimeout(() => dismissBubble(null, bubble), 7000);
 }
 
 function dismissBubble(e, bubbleEl) {
   if (e) e.stopPropagation();
-  const b = bubbleEl || marcelaState.currentBubble;
+  const b = bubbleEl || marcelaCurrentBubble;
   if (!b) return;
   b.classList.add('bubble-fade-out');
-  setTimeout(() => { b.remove(); if (marcelaState.currentBubble===b) marcelaState.currentBubble=null; }, 250);
+  setTimeout(() => { b.remove(); if (marcelaCurrentBubble === b) marcelaCurrentBubble = null; }, 250);
 }
 
-// Schedule random bubbles
 function scheduleBubble() {
-  clearTimeout(marcelaState.bubbleTimer);
-  if (marcelaState.open) return;
-  const delay = 12000 + Math.random() * 18000; // 12–30s
-  marcelaState.bubbleTimer = setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, delay);
+  clearTimeout(marcelaBubbleTimer);
+  const delay = 14000 + Math.random() * 16000; // 14–30s
+  marcelaBubbleTimer = setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, delay);
 }
 
-// First bubble after 4s
-setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, 4000);
-
-function togglePanel() {
-  marcelaState.open ? closePanel() : openPanel();
-}
-
-function openPanel() {
-  marcelaState.open = true;
-  document.getElementById('marcela-panel').classList.add('open');
-  clearTimeout(marcelaState.bubbleTimer);
-  if (marcelaState.currentBubble) dismissBubble(null, marcelaState.currentBubble);
-
-  if (marcelaState.messages.length === 0) {
-    addMsgToPanel('marcela', t('marcela_greeting'));
-    marcelaState.messages.push({ role: 'assistant', content: t('marcela_greeting') });
-  }
-
-  renderQuickChips();
-  setTimeout(() => { document.getElementById('panel-input').focus(); scrollPanelBottom(); }, 100);
-}
-
-function closePanel() {
-  marcelaState.open = false;
-  document.getElementById('marcela-panel').classList.remove('open');
-  scheduleBubble();
-}
-
-function renderQuickChips() {
-  const chips = currentLang==='es' ? STRINGS.es.chips_es : STRINGS.en.chips_en;
-  const el = document.getElementById('quick-chips');
-  if (marcelaState.messages.length > 2) { el.innerHTML=''; return; } // hide after conversation starts
-  el.innerHTML = chips.map(c => `<button class="chip" onclick="sendChip('${c}')">${c}</button>`).join('');
-}
-
-function sendChip(text) {
-  document.getElementById('panel-input').value = text;
-  sendToMarcela();
-}
-
-function addMsgToPanel(role, content) {
-  const el = document.getElementById('panel-messages');
-  const div = document.createElement('div');
-  div.className = `chat-msg ${role}`;
-  div.textContent = content;
-  el.appendChild(div);
-  scrollPanelBottom();
-  return div;
-}
-
-function showTyping() {
-  const el = document.getElementById('panel-messages');
-  const div = document.createElement('div');
-  div.className = 'chat-msg typing'; div.id = 'typing-indicator';
-  div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
-  el.appendChild(div); scrollPanelBottom(); return div;
-}
-
-function scrollPanelBottom() {
-  const el = document.getElementById('panel-messages');
-  el.scrollTop = el.scrollHeight;
-}
-
-function handlePanelKey(e) {
-  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendToMarcela(); }
-}
-
-async function sendToMarcela() {
-  const input = document.getElementById('panel-input');
-  const text = input.value.trim();
-  if (!text || marcelaState.loading) return;
-  input.value = '';
-
-  addMsgToPanel('user', text);
-  marcelaState.messages.push({ role: 'user', content: text });
-
-  // Hide quick chips once user has spoken
-  document.getElementById('quick-chips').innerHTML = '';
-
-  marcelaState.loading = true;
-  document.getElementById('panel-send-btn').disabled = true;
-  const typing = showTyping();
-
-  try {
-    const res = await fetch('/api/marcela', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: marcelaState.messages, lang: currentLang })
-    });
-    const data = await res.json();
-    typing.remove();
-    if (data.error) throw new Error(data.error);
-    const reply = data.reply;
-    addMsgToPanel('marcela', reply);
-    marcelaState.messages.push({ role: 'assistant', content: reply });
-  } catch(err) {
-    typing.remove();
-    addMsgToPanel('marcela', currentLang==='es' ? 'Ups, algo salió mal. Intenta de nuevo.' : 'Oops, something went wrong. Try again.');
-  }
-
-  marcelaState.loading = false;
-  document.getElementById('panel-send-btn').disabled = false;
-  document.getElementById('panel-input').focus();
-}
+setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, 3500);
 </script>
 </body>
 </html>
