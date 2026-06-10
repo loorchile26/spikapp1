@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SPIKAPP — Practice That Hits Different</title>
+<style>
+  :root {
+    --bg: #f2ede3;
+    --surface: #e8e1d3;
+    --surface2: #ddd5c3;
+    --border: #2a5438;
+    --accent: #1e6b3a;
+    --accent2: #2d9653;
+    --green: #1e6b3a;
+    --green-light: #2d9653;
+    --yellow: #b8860b;
+    --red: #c0392b;
+    --text: #0d2a16;
+    --muted: #4a7a5a;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+  .container { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── NAV ─────────────────────────────────── */
+  nav { padding: 20px 0; border-bottom: 1px solid var(--border); }
+  .nav-inner { display: flex; align-items: center; gap: 10px; }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .logo { font-size: 22px; font-weight: 900; color: var(--text); letter-spacing: -1px; }
+  .logo span { color: var(--accent2); }
+  .nav-tag {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    background: var(--surface2); padding: 3px 9px; border-radius: 20px;
+    border: 1px solid var(--border); letter-spacing: 0.5px; text-transform: uppercase;
+  }
+
+  .lang-toggle { display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .lang-btn { padding: 6px 12px; font-size: 12px; font-weight: 700; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px; }
+  .lang-btn.active { background: var(--accent); color: #f2ede3; }
+
+  /* ── HERO ────────────────────────────────── */
+  .hero { padding: 72px 0 56px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: clamp(36px, 6vw, 58px); font-weight: 900; line-height: 1.1; letter-spacing: -2px; margin-bottom: 20px; }
+  .hero h1 em { color: var(--accent2); font-style: normal; }
+  .hero p { font-size: 18px; color: var(--muted); line-height: 1.65; max-width: 540px; margin-bottom: 40px; }
+
+  .pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 48px; }
+  .pill { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted); background: var(--surface); }
+  .pill.accent { border-color: var(--accent); color: var(--accent); background: rgba(30,107,58,0.08); }
+
+  /* ── BUTTONS ─────────────────────────────── */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: none; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: #f2ede3; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { opacity: 0.85; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ── FORMS ───────────────────────────────── */
+  .setup-form { padding: 48px 0; flex: 1; }
+  .form-section { margin-bottom: 32px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .label-hint { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+  input[type="text"], textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 16px; padding: 14px 16px; outline: none; transition: border-color 0.15s; font-family: inherit; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent2); background: #fff; }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  ::placeholder { color: var(--muted); opacity: 0.6; }
+
+  .duration-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+  .duration-btn { padding: 14px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center; }
+  .duration-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .duration-btn.selected { border-color: var(--accent); background: rgba(30,107,58,0.1); color: var(--accent); }
+
+  .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 32px 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent2); background: rgba(30,107,58,0.05); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-zone p { font-size: 14px; color: var(--muted); }
+  .upload-zone strong { color: var(--text); }
+  .file-name { margin-top: 12px; font-size: 13px; color: var(--accent); font-weight: 600; }
+
+  /* ── RECORD SCREEN ───────────────────────── */
+  .record-screen { flex: 1; padding: 48px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .timer-ring { position: relative; width: 200px; height: 200px; margin-bottom: 32px; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle { fill: none; stroke-width: 6; transition: stroke-dashoffset 1s linear; }
+  .timer-ring .track { stroke: var(--surface2); }
+  .timer-ring .progress { stroke: var(--accent); stroke-linecap: round; }
+  .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .timer-time { font-size: 42px; font-weight: 900; letter-spacing: -2px; line-height: 1; color: var(--text); }
+  .timer-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+  .record-status { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .live-transcript { width: 100%; max-width: 620px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-height: 200px; overflow-y: auto; font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 32px; }
+  .live-transcript .placeholder { color: var(--muted); font-style: italic; }
+  .live-transcript .interim { color: var(--muted); }
+  .record-actions { display: flex; gap: 12px; }
+
+  /* ── ANALYSIS SCREEN ─────────────────────── */
+  .analysis-screen { flex: 1; padding: 48px 0; }
+  .analysis-header { margin-bottom: 40px; }
+  .analysis-header h2 { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .analysis-header p { color: var(--muted); font-size: 16px; }
+  .summary-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; font-size: 16px; line-height: 1.7; margin-bottom: 32px; border-left: 3px solid var(--accent); }
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; }
+  .stat-value { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .stat-good { color: var(--green); }
+  .stat-warn { color: var(--yellow); }
+  .stat-bad { color: var(--red); }
+  .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; }
+  @media (max-width: 480px) { .scores-grid { grid-template-columns: 1fr; } }
+  .score-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .score-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .score-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .score-num { font-size: 26px; font-weight: 900; }
+  .score-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .score-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+  .score-note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .strength-list, .gap-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .strength-item { background: rgba(30,107,58,0.07); border: 1px solid rgba(30,107,58,0.25); border-radius: var(--radius); padding: 18px 20px; }
+  .strength-item .item-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .strength-item .item-evidence { font-size: 13px; color: var(--muted); line-height: 1.5; font-style: italic; }
+  .gap-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .gap-item .item-issue { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .gap-item .item-why { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+  .gap-item .item-fix { font-size: 13px; color: var(--accent); line-height: 1.5; background: rgba(30,107,58,0.07); padding: 10px 12px; border-radius: 8px; }
+  .gap-item .item-fix::before { content: "→ "; font-weight: 700; }
+  .rubric-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+  .rubric-item { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+  .rubric-check { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .rubric-criterion { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .rubric-notes { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .next-focus { background: rgba(30,107,58,0.08); border: 1px solid rgba(30,107,58,0.3); border-radius: var(--radius); padding: 24px; margin-bottom: 40px; }
+  .next-focus h3 { font-size: 14px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .next-focus p { font-size: 16px; line-height: 1.7; }
+  .filler-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .filler-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: rgba(184,134,11,0.1); border: 1px solid rgba(184,134,11,0.35); color: var(--yellow); }
+  .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 20px; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--surface2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-state p { color: var(--muted); font-size: 15px; }
+  .error-block { background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.3); border-radius: var(--radius); padding: 20px; margin: 24px 0; font-size: 14px; color: var(--red); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ══════════════════════════════════════════════
+     MARCELA
+  ══════════════════════════════════════════════ */
+
+  /* Floating avatar */
+  #marcela-widget {
+    position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+
+  .marcela-avatar {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--accent2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(30,107,58,0.35);
+    font-size: 28px; user-select: none; flex-shrink: 0;
+  }
+  .marcela-avatar:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(30,107,58,0.45); }
+  .marcela-avatar.bounce { animation: avatarBounce 0.5s ease; }
+  @keyframes avatarBounce { 0%,100%{transform:scale(1)} 40%{transform:scale(1.18)} 70%{transform:scale(0.94)} }
+
+  /* Speech bubble */
+  .marcela-bubble {
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 14px 14px 4px 14px;
+    padding: 12px 16px; max-width: 220px;
+    font-size: 14px; line-height: 1.5; color: var(--text);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    cursor: pointer;
+    animation: bubbleIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  @keyframes bubbleIn { from { opacity:0; transform:scale(0.7) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .marcela-bubble .bubble-name { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .marcela-bubble .bubble-close { position:absolute; top:6px; right:8px; font-size:14px; color:var(--muted); cursor:pointer; line-height:1; }
+  .bubble-fade-out { animation: bubbleFadeOut 0.25s ease forwards; }
+  @keyframes bubbleFadeOut { to { opacity:0; transform:scale(0.85) translateY(6px); } }
+
+  /* Chat panel */
+  #marcela-panel {
+    position: fixed; bottom: 104px; right: 28px; z-index: 999;
+    width: 340px; max-height: 520px;
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 18px; box-shadow: 0 8px 40px rgba(0,0,0,0.14);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.85) translateY(20px); opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.34,1.4,0.64,1), opacity 0.2s;
+  }
+  #marcela-panel.open {
+    transform: scale(1) translateY(0); opacity: 1; pointer-events: all;
+  }
+
+  .panel-header {
+    background: var(--accent); color: #f2ede3;
+    padding: 16px 18px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .panel-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .panel-name { font-weight: 800; font-size: 15px; }
+  .panel-status { font-size: 12px; opacity: 0.8; }
+  .panel-close { margin-left: auto; cursor: pointer; font-size: 20px; opacity: 0.7; line-height: 1; }
+  .panel-close:hover { opacity: 1; }
+
+  .panel-messages {
+    flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--bg);
+  }
+
+  .chat-msg { max-width: 82%; font-size: 14px; line-height: 1.5; }
+  .chat-msg.marcela { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 10px 14px; color: var(--text); }
+  .chat-msg.user { align-self: flex-end; background: var(--accent); color: #f2ede3; border-radius: 14px 14px 4px 14px; padding: 10px 14px; }
+  .chat-msg.typing { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 12px 16px; }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: dot 1.2s infinite; }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  .panel-input-row {
+    padding: 12px; border-top: 1px solid var(--surface2); display: flex; gap: 8px; flex-shrink: 0; background: #fff;
+  }
+  .panel-input {
+    flex: 1; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; font-size: 14px;
+    color: var(--text); outline: none; font-family: inherit; resize: none; line-height: 1.4; max-height: 80px;
+  }
+  .panel-input:focus { border-color: var(--accent2); }
+  .panel-send {
+    width: 38px; height: 38px; background: var(--accent); border: none; border-radius: 10px;
+    color: #f2ede3; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background 0.15s; align-self: flex-end;
+  }
+  .panel-send:hover { background: var(--accent2); }
+  .panel-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .quick-chips { padding: 0 12px 10px; display: flex; flex-wrap: wrap; gap: 6px; background: #fff; }
+  .chip { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 20px; border: 1px solid var(--border); color: var(--accent); background: var(--bg); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .chip:hover { background: var(--accent); color: #f2ede3; border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: HOME ═══════════════════════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <nav><div class="container"><div class="nav-inner">
+    <div class="logo">SPIK<span>APP</span></div>
+    <span class="nav-tag" data-i18n="beta">Beta</span>
+    <div class="nav-right"><div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div></div>
+  </div></div></nav>
+  <div class="container">
+    <div class="hero">
+      <div class="pills">
+        <span class="pill accent" data-i18n="pill_real">Real feedback</span>
+        <span class="pill" data-i18n="pill_nofluff">No fluff</span>
+        <span class="pill" data-i18n="pill_flow">Record → Analyze → Improve</span>
+      </div>
+      <h1 data-i18n-html="hero_h1">Practice out loud.<br><em>Actually improve.</em></h1>
+      <p data-i18n="hero_p">Record yourself presenting, and get honest AI analysis of your structure, clarity, content, and delivery — not compliments, actual feedback you can act on.</p>
+      <button class="btn btn-primary" onclick="goTo('screen-setup')">
+        <span data-i18n="hero_cta">Start a session</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: SETUP ══════════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+  <nav><div class="container"><div class="nav-inner">
+    <button class="btn btn-ghost" style="padding:8px 14px;font-size:14px" onclick="goTo('screen-home')"><span data-i18n="back">← Back</span></button>
+    <div class="logo" style="font-size:18px">SPIK<span>APP</span></div>
+    <div class="nav-right"><div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div></div>
+  </div></div></nav>
+  <div class="container"><div class="setup-form">
+    <div style="margin-bottom:40px">
+      <h2 style="font-size:26px;font-weight:900;letter-spacing:-0.5px;margin-bottom:8px" data-i18n="setup_title">Set up your session</h2>
+      <p style="color:var(--muted);font-size:15px" data-i18n="setup_sub">The more context you give, the sharper the feedback.</p>
+    </div>
+    <div class="form-section">
+      <label><span data-i18n="label_topic">What are you talking about?</span> <span class="label-hint" data-i18n="required">required</span></label>
+      <input type="text" id="topic-input" data-i18n-placeholder="topic_placeholder" placeholder="e.g. The economic causes of WWI, my Q3 marketing proposal…" />
+    </div>
+    <div class="form-section">
+      <label data-i18n="label_duration">How long do you want to practice?</label>
+      <div class="duration-grid">
+        <button class="duration-btn" data-sec="60" data-i18n="min1">1 min</button>
+        <button class="duration-btn" data-sec="120" data-i18n="min2">2 min</button>
+        <button class="duration-btn selected" data-sec="180" data-i18n="min3">3 min</button>
+        <button class="duration-btn" data-sec="300" data-i18n="min5">5 min</button>
+        <button class="duration-btn" data-sec="420" data-i18n="min7">7 min</button>
+        <button class="duration-btn" data-sec="600" data-i18n="min10">10 min</button>
+        <button class="duration-btn" data-sec="900" data-i18n="min15">15 min</button>
+        <button class="duration-btn" data-sec="1200" data-i18n="min20">20 min</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <label><span data-i18n="label_rubric">Rubric or assignment brief</span> <span class="label-hint" data-i18n="optional_pdf">optional — PDF</span></label>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="rubric-file" accept=".pdf" />
+        <div class="upload-icon">📄</div>
+        <p id="upload-main-text"><strong data-i18n="upload_strong">Drop your PDF here</strong> <span data-i18n="upload_or">or click to browse</span></p>
+        <p data-i18n="upload_hint">Upload a rubric, prompt, or brief — SPIKAPP will check if you covered everything</p>
+        <div class="file-name" id="file-name" style="display:none"></div>
+      </div>
+    </div>
+    <div class="form-section" style="margin-bottom:0">
+      <label><span data-i18n="label_context">Extra context</span> <span class="label-hint" data-i18n="optional">optional</span></label>
+      <textarea id="context-input" data-i18n-placeholder="context_placeholder" placeholder="Anything else — your audience, specific weaknesses you want flagged…"></textarea>
+    </div>
+    <div style="margin-top:32px">
+      <button class="btn btn-primary" onclick="startSession()">
+        <span data-i18n="go_record">Go to recording</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ═══ SCREEN 3: RECORDING ═════════════════════════════════════ -->
+<div id="screen-record" class="screen">
+  <nav><div class="container"><div class="nav-inner">
+    <div class="logo" style="font-size:18px">SPIK<span>APP</span></div>
+    <span id="record-topic-label" style="font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;margin-left:12px"></span>
+    <div class="nav-right"><div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div></div>
+  </div></div></nav>
+  <div class="container"><div class="record-screen">
+    <div class="timer-ring">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle class="track" cx="100" cy="100" r="88" />
+        <circle class="progress" id="timer-circle" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0" />
+      </svg>
+      <div class="timer-center">
+        <div class="timer-time" id="timer-display">0:00</div>
+        <div class="timer-label" id="timer-sublabel" data-i18n="ready">ready</div>
+      </div>
+    </div>
+    <div class="record-status">
+      <div class="pulse-dot" id="pulse-dot" style="display:none"></div>
+      <span id="record-status-text" data-i18n="press_record">Press record when ready</span>
+    </div>
+    <div class="live-transcript" id="live-transcript">
+      <span class="placeholder" data-i18n="transcript_placeholder">Your words will appear here as you speak…</span>
+    </div>
+    <div class="record-actions">
+      <button class="btn btn-primary" id="record-btn" onclick="toggleRecording()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="7" r="7"/></svg>
+        <span data-i18n="start_recording">Start Recording</span>
+      </button>
+      <button class="btn btn-ghost" id="finish-btn" onclick="finishRecording()" disabled>
+        <span data-i18n="analyze">Analyze →</span>
+      </button>
+    </div>
+    <p style="margin-top:20px;font-size:13px;color:var(--muted);text-align:center" data-i18n="privacy_note">Your audio stays in your browser — only the text transcript is sent for analysis</p>
+  </div></div>
+</div>
+
+<!-- ═══ SCREEN 4: ANALYSIS ═══════════════════════════════════════ -->
+<div id="screen-analysis" class="screen">
+  <nav><div class="container"><div class="nav-inner">
+    <button class="btn btn-ghost" style="padding:8px 14px;font-size:14px" onclick="goTo('screen-setup')"><span data-i18n="new_session">← New session</span></button>
+    <div class="logo" style="font-size:18px">SPIK<span>APP</span></div>
+    <div class="nav-right"><div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div></div>
+  </div></div></nav>
+  <div class="container">
+    <div class="analysis-screen" id="analysis-content">
+      <div class="loading-state"><div class="spinner"></div><p data-i18n="analyzing">Analyzing your presentation…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MARCELA WIDGET ═══════════════════════════════════════════ -->
+<div id="marcela-widget">
+  <div id="marcela-bubble-slot"></div>
+  <div class="marcela-avatar" id="marcela-avatar" onclick="togglePanel()">🌿</div>
+</div>
+
+<!-- Marcela Chat Panel -->
+<div id="marcela-panel">
+  <div class="panel-header">
+    <div class="panel-avatar">🌿</div>
+    <div>
+      <div class="panel-name">Marcela</div>
+      <div class="panel-status" data-i18n="marcela_status">Tu tutora de presentaciones</div>
+    </div>
+    <span class="panel-close" onclick="togglePanel()">✕</span>
+  </div>
+  <div class="panel-messages" id="panel-messages"></div>
+  <div class="quick-chips" id="quick-chips"></div>
+  <div class="panel-input-row">
+    <textarea class="panel-input" id="panel-input" rows="1" data-i18n-placeholder="marcela_placeholder" placeholder="Pregúntale algo a Marcela…" onkeydown="handlePanelKey(event)"></textarea>
+    <button class="panel-send" id="panel-send-btn" onclick="sendToMarcela()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l3 6-3 6 12-6z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── TRANSLATIONS ──────────────────────────────────────────────
+const STRINGS = {
+  en: {
+    beta:'Beta', back:'← Back', new_session:'← New session',
+    pill_real:'Real feedback', pill_nofluff:'No fluff', pill_flow:'Record → Analyze → Improve',
+    hero_h1:'Practice out loud.<br><em>Actually improve.</em>',
+    hero_p:'Record yourself presenting, and get honest AI analysis of your structure, clarity, content, and delivery — not compliments, actual feedback you can act on.',
+    hero_cta:'Start a session',
+    setup_title:'Set up your session', setup_sub:'The more context you give, the sharper the feedback.',
+    label_topic:'What are you talking about?', required:'required',
+    topic_placeholder:'e.g. The economic causes of WWI, my Q3 marketing proposal, feature pitch…',
+    label_duration:'How long do you want to practice?',
+    min1:'1 min',min2:'2 min',min3:'3 min',min5:'5 min',min7:'7 min',min10:'10 min',min15:'15 min',min20:'20 min',
+    label_rubric:'Rubric or assignment brief', optional_pdf:'optional — PDF',
+    upload_strong:'Drop your PDF here', upload_or:'or click to browse',
+    upload_hint:'Upload a rubric, prompt, or brief — SPIKAPP will check if you covered everything',
+    label_context:'Extra context', optional:'optional',
+    context_placeholder:'Anything else — your audience, specific weaknesses you want flagged…',
+    go_record:'Go to recording',
+    ready:'ready', remaining:'remaining',
+    press_record:'Press record when ready',
+    transcript_placeholder:'Your words will appear here as you speak…',
+    start_recording:'Start Recording', stop_recording:'Stop Recording', record_again:'Record Again',
+    recording_live:'Recording…', recording_stopped:'Recording stopped',
+    analyze:'Analyze →',
+    privacy_note:'Your audio stays in your browser — only the text transcript is sent for analysis',
+    analyzing:'Analyzing your presentation…',
+    feedback_title:"Here's your feedback", practice_again:'Practice again', retry:'Retry', went_wrong:'Something went wrong',
+    wpm_label:'Words / min', words_label:'Words spoken', filler_label:'Filler rate', duration_label:'Duration',
+    filler_section:'Filler words detected', strengths_section:"What's working", gaps_section:'What needs work',
+    rubric_section:'Rubric coverage', next_focus_title:'Focus for next time',
+    score_structure:'Structure', score_clarity:'Clarity', score_content:'Content', score_delivery:'Delivery',
+    mic_required:'Microphone access is required to record.',
+    not_enough_speech:'Not enough speech captured to analyze. Make sure your microphone is working and try again.',
+    no_support:'Live transcription not supported in this browser — Chrome works best.',
+    marcela_status:'Your presentation tutor',
+    marcela_placeholder:'Ask Marcela something…',
+    marcela_greeting:"Hi! I'm Marcela, your presentation tutor 🌿 I'm here to help you with tips, structure, nerves, or anything else. What are you working on?",
+    chips_en: ['Tips for nerves','How to open strong','Eye contact tips','Filler words help','How to structure','Closing with impact'],
+    bubble_messages_en: ["You've got this! 💪","Remember to breathe before you start","Every practice makes you better","Trust yourself — you know this material","Keep going, you're doing great!","Slow down and speak with confidence","The more you practice, the easier it gets 🌱"],
+  },
+  es: {
+    beta:'Beta', back:'← Atrás', new_session:'← Nueva sesión',
+    pill_real:'Retroalimentación real', pill_nofluff:'Sin rodeos', pill_flow:'Graba → Analiza → Mejora',
+    hero_h1:'Practica en voz alta.<br><em>Mejora de verdad.</em>',
+    hero_p:'Grábate presentando y recibe un análisis honesto de tu estructura, claridad, contenido y entrega — no cumplidos, sino retroalimentación que puedas aplicar.',
+    hero_cta:'Comenzar sesión',
+    setup_title:'Configura tu sesión', setup_sub:'Cuanto más contexto des, más precisa será la retroalimentación.',
+    label_topic:'¿De qué vas a hablar?', required:'requerido',
+    topic_placeholder:'Ej. Las causas económicas de la WWI, mi propuesta Q3, pitch de producto…',
+    label_duration:'¿Cuánto tiempo quieres practicar?',
+    min1:'1 min',min2:'2 min',min3:'3 min',min5:'5 min',min7:'7 min',min10:'10 min',min15:'15 min',min20:'20 min',
+    label_rubric:'Rúbrica o descripción de la tarea', optional_pdf:'opcional — PDF',
+    upload_strong:'Arrastra tu PDF aquí', upload_or:'o haz clic para buscar',
+    upload_hint:'Sube una rúbrica, instrucciones o descripción — SPIKAPP verificará si cubriste todo',
+    label_context:'Contexto adicional', optional:'opcional',
+    context_placeholder:'Lo que sea útil — tu audiencia, debilidades específicas que quieras señalar…',
+    go_record:'Ir a grabar',
+    ready:'listo', remaining:'restante',
+    press_record:'Presiona grabar cuando estés listo',
+    transcript_placeholder:'Tus palabras aparecerán aquí mientras hablas…',
+    start_recording:'Comenzar grabación', stop_recording:'Detener grabación', record_again:'Grabar de nuevo',
+    recording_live:'Grabando…', recording_stopped:'Grabación detenida',
+    analyze:'Analizar →',
+    privacy_note:'Tu audio permanece en tu navegador — solo se envía el texto de la transcripción',
+    analyzing:'Analizando tu presentación…',
+    feedback_title:'Tu retroalimentación', practice_again:'Practicar de nuevo', retry:'Reintentar', went_wrong:'Algo salió mal',
+    wpm_label:'Palabras / min', words_label:'Palabras habladas', filler_label:'Muletillas', duration_label:'Duración',
+    filler_section:'Muletillas detectadas', strengths_section:'Lo que está funcionando', gaps_section:'Lo que necesita mejorar',
+    rubric_section:'Cobertura de la rúbrica', next_focus_title:'Enfoque para la próxima sesión',
+    score_structure:'Estructura', score_clarity:'Claridad', score_content:'Contenido', score_delivery:'Entrega',
+    mic_required:'Se necesita acceso al micrófono para grabar.',
+    not_enough_speech:'No se capturó suficiente audio. Asegúrate de que tu micrófono funcione e intenta de nuevo.',
+    no_support:'La transcripción en vivo no es compatible con este navegador — Chrome funciona mejor.',
+    marcela_status:'Tu tutora de presentaciones',
+    marcela_placeholder:'Pregúntale algo a Marcela…',
+    marcela_greeting:'¡Hola! Soy Marcela, tu tutora de presentaciones 🌿 Estoy aquí para ayudarte con tips, estructura, nervios o lo que necesites. ¿En qué estás trabajando?',
+    chips_es: ['Tips para los nervios','Cómo abrir fuerte','Contacto visual','Eliminar muletillas','Cómo estructurar','Cerrar con impacto'],
+    bubble_messages_es: ['¡Tú puedes! 💪','Respira antes de empezar','Cada práctica te hace mejor','Confía en ti, sabes el tema','¡Vas muy bien, sigue así!','Habla despacio y con seguridad','La práctica constante es la clave 🌱'],
+  }
+};
+
+let currentLang = 'en';
+function t(key) { return STRINGS[currentLang][key] || STRINGS.en[key] || key; }
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent === lang.toUpperCase()));
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.dataset.i18nPlaceholder));
+  if (state.recognition) state.recognition.lang = lang === 'es' ? 'es-ES' : 'en-US';
+  renderQuickChips();
+}
+
+// ── APP STATE ─────────────────────────────────────────────────
+const state = {
+  targetDuration: 180, topic: '', rubricFile: null, context: '',
+  transcript: '', isRecording: false, elapsed: 0,
+  timerInterval: null, recognition: null, finalTranscript: '', interimTranscript: '',
+};
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── DURATION BUTTONS ──────────────────────────────────────────
+document.querySelectorAll('.duration-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.targetDuration = parseInt(btn.dataset.sec);
+  });
+});
+
+// ── FILE UPLOAD ───────────────────────────────────────────────
+const uploadZone = document.getElementById('upload-zone');
+const rubricInput = document.getElementById('rubric-file');
+const fileNameEl = document.getElementById('file-name');
+rubricInput.addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f) { state.rubricFile = f; fileNameEl.textContent = '✓ ' + f.name; fileNameEl.style.display = 'block'; document.getElementById('upload-main-text').style.display = 'none'; }
+});
+['dragover','dragleave'].forEach(evt => uploadZone.addEventListener(evt, e => { e.preventDefault(); uploadZone.classList.toggle('drag', evt==='dragover'); }));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f && f.type==='application/pdf') { state.rubricFile = f; fileNameEl.textContent = '✓ ' + f.name; fileNameEl.style.display = 'block'; } });
+
+// ── SESSION START ─────────────────────────────────────────────
+function startSession() {
+  const topic = document.getElementById('topic-input').value.trim();
+  if (!topic) { document.getElementById('topic-input').focus(); document.getElementById('topic-input').style.borderColor='var(--red)'; setTimeout(()=>document.getElementById('topic-input').style.borderColor='',1500); return; }
+  state.topic = topic; state.context = document.getElementById('context-input').value.trim();
+  state.finalTranscript = ''; state.elapsed = 0;
+  document.getElementById('record-topic-label').textContent = topic;
+  document.getElementById('timer-display').textContent = '0:00';
+  document.getElementById('timer-sublabel').textContent = t('ready');
+  document.getElementById('live-transcript').innerHTML = `<span class="placeholder">${t('transcript_placeholder')}</span>`;
+  document.getElementById('record-btn').innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="7" r="7"/></svg><span>${t('start_recording')}</span>`;
+  document.getElementById('record-btn').className = 'btn btn-primary';
+  document.getElementById('finish-btn').disabled = true;
+  setTimerProgress(0, state.targetDuration);
+  goTo('screen-record');
+}
+
+// ── TIMER ─────────────────────────────────────────────────────
+function setTimerProgress(elapsed, total) {
+  const circ = document.getElementById('timer-circle');
+  const p = Math.min(elapsed/total, 1);
+  circ.style.strokeDashoffset = 553 * (1-p);
+  circ.style.stroke = p > 0.9 ? 'var(--red)' : p > 0.75 ? 'var(--yellow)' : 'var(--accent)';
+  const rem = Math.max(total-elapsed, 0);
+  document.getElementById('timer-display').textContent = `${Math.floor(rem/60)}:${(rem%60).toString().padStart(2,'0')}`;
+  document.getElementById('timer-sublabel').textContent = elapsed===0 ? t('ready') : t('remaining');
+}
+
+// ── SPEECH RECOGNITION ────────────────────────────────────────
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const rec = new SR();
+  rec.continuous = true; rec.interimResults = true;
+  rec.lang = currentLang==='es' ? 'es-ES' : 'en-US';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i=e.resultIndex; i<e.results.length; i++) {
+      const txt = e.results[i][0].transcript;
+      if (e.results[i].isFinal) state.finalTranscript += txt + ' '; else interim = txt;
+    }
+    state.interimTranscript = interim; renderTranscript();
+  };
+  rec.onerror = e => { if (e.error!=='aborted') console.warn('Speech:', e.error); };
+  rec.onend = () => { if (state.isRecording) { try { rec.start(); } catch {} } };
+  return rec;
+}
+function renderTranscript() {
+  const el = document.getElementById('live-transcript');
+  const f = state.finalTranscript, i = state.interimTranscript;
+  if (!f && !i) { el.innerHTML = `<span class="placeholder">${t('transcript_placeholder')}</span>`; return; }
+  el.innerHTML = (f?`<span>${f}</span>`:'') + (i?`<span class="interim">${i}</span>`:'');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── RECORDING ─────────────────────────────────────────────────
+async function toggleRecording() {
+  if (!state.isRecording) {
+    try { await navigator.mediaDevices.getUserMedia({audio:true}); } catch { alert(t('mic_required')); return; }
+    state.isRecording = true; state.elapsed = 0; state.finalTranscript = ''; state.interimTranscript = '';
+    document.getElementById('record-btn').innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect width="12" height="12" rx="2"/></svg><span>${t('stop_recording')}</span>`;
+    document.getElementById('record-btn').className = 'btn btn-danger';
+    document.getElementById('pulse-dot').style.display = 'block';
+    document.getElementById('record-status-text').textContent = t('recording_live');
+    document.getElementById('finish-btn').disabled = false;
+    state.recognition = setupRecognition();
+    if (state.recognition) { try { state.recognition.start(); } catch {} } else {
+      document.getElementById('live-transcript').innerHTML = `<span class="placeholder" style="color:var(--yellow)">${t('no_support')}</span>`;
+    }
+    state.timerInterval = setInterval(() => { state.elapsed++; setTimerProgress(state.elapsed,state.targetDuration); if (state.elapsed>=state.targetDuration) stopRecording(); }, 1000);
+  } else { stopRecording(); }
+}
+function stopRecording() {
+  state.isRecording = false; clearInterval(state.timerInterval);
+  if (state.recognition) { state.recognition.onend=null; try { state.recognition.stop(); } catch {} }
+  document.getElementById('record-btn').innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="7" r="7"/></svg><span>${t('record_again')}</span>`;
+  document.getElementById('record-btn').className = 'btn btn-primary';
+  document.getElementById('pulse-dot').style.display = 'none';
+  document.getElementById('record-status-text').textContent = t('recording_stopped');
+  state.transcript = (state.finalTranscript+' '+state.interimTranscript).trim();
+}
+function finishRecording() {
+  stopRecording(); state.transcript = (state.finalTranscript+' '+state.interimTranscript).trim();
+  if (state.transcript.trim().split(/\s+/).length < 15) { alert(t('not_enough_speech')); return; }
+  goTo('screen-analysis'); runAnalysis();
+}
+
+// ── ANALYSIS ──────────────────────────────────────────────────
+async function runAnalysis() {
+  const el = document.getElementById('analysis-content');
+  el.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('analyzing')}</p></div>`;
+  try {
+    const fd = new FormData();
+    fd.append('transcript', state.transcript); fd.append('topic', state.topic);
+    fd.append('durationSeconds', state.elapsed.toString()); fd.append('targetDuration', state.targetDuration.toString());
+    fd.append('lang', currentLang);
+    if (state.rubricFile) fd.append('rubric', state.rubricFile);
+    const res = await fetch('/api/analyze', {method:'POST', body:fd});
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || 'Server error');
+    renderAnalysis(data.analysis);
+  } catch(err) {
+    el.innerHTML = `<div class="analysis-header"><h2>${t('went_wrong')}</h2></div><div class="error-block">${err.message}</div><button class="btn btn-primary" onclick="runAnalysis()">${t('retry')}</button>`;
+  }
+}
+function scoreColor(n) { return n>=8?'var(--green)':n>=6?'var(--yellow)':'var(--red)'; }
+function renderAnalysis(a) {
+  const el = document.getElementById('analysis-content');
+  const s = a.raw_stats||{}; const wpm=s.wpm||0, fr=s.filler_rate_percent||0, w=s.spoken_words||0;
+  const topFillers = typeof s.top_fillers==='object'&&!Array.isArray(s.top_fillers)
+    ? Object.entries(s.top_fillers).sort((a,b)=>b[1]-a[1]).slice(0,5) : [];
+  const scores = a.scores||{};
+  let html = `<div class="analysis-header"><h2>${t('feedback_title')}</h2><p>${state.topic}</p></div>
+    <div class="summary-block">${a.summary||''}</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-value ${wpm<110||wpm>180?'stat-warn':'stat-good'}">${wpm}</div><div class="stat-label">${t('wpm_label')}</div></div>
+      <div class="stat-card"><div class="stat-value">${w}</div><div class="stat-label">${t('words_label')}</div></div>
+      <div class="stat-card"><div class="stat-value ${fr>8?'stat-bad':fr>4?'stat-warn':'stat-good'}">${fr}%</div><div class="stat-label">${t('filler_label')}</div></div>
+      <div class="stat-card"><div class="stat-value">${fmtSecs(state.elapsed)}</div><div class="stat-label">${t('duration_label')}</div></div>
+    </div>`;
+  if (topFillers.length) html += `<div style="margin-bottom:24px"><div class="section-title">💬 ${t('filler_section')}</div><div class="filler-badges">${topFillers.map(([w,c])=>`<span class="filler-badge">"${w}" ×${c}</span>`).join('')}</div></div>`;
+  html += `<div class="scores-grid">`;
+  const skeys=['structure','clarity','content','delivery'], stkeys={structure:'score_structure',clarity:'score_clarity',content:'score_content',delivery:'score_delivery'};
+  for (const k of skeys) { const e=scores[k]||{}; const n=typeof e==='number'?e:(e.score||e.value||0); const note=typeof e==='object'?(e.justification||e.note||e.reason||''):'';
+    html+=`<div class="score-card"><div class="score-card-top"><span class="score-name">${t(stkeys[k])}</span><span class="score-num" style="color:${scoreColor(n)}">${n}<span style="font-size:14px;color:var(--muted)">/10</span></span></div><div class="score-bar"><div class="score-fill" style="width:${n*10}%;background:${scoreColor(n)}"></div></div><div class="score-note">${note}</div></div>`; }
+  html+=`</div>`;
+  if (a.strengths?.length) { html+=`<div class="section-title">✓ ${t('strengths_section')}</div><ul class="strength-list">`; for(const s of a.strengths) html+=`<li class="strength-item"><div class="item-title">${s.point}</div><div class="item-evidence">${s.evidence}</div></li>`; html+=`</ul>`; }
+  if (a.gaps?.length) { html+=`<div class="section-title">△ ${t('gaps_section')}</div><ul class="gap-list">`; for(const g of a.gaps) html+=`<li class="gap-item"><div class="item-issue">${g.issue}</div><div class="item-why">${g.why_it_matters}</div><div class="item-fix">${g.fix}</div></li>`; html+=`</ul>`; }
+  if (a.rubric_coverage?.length) { html+=`<div class="section-title">📋 ${t('rubric_section')}</div><div class="rubric-list">`; for(const r of a.rubric_coverage) html+=`<div class="rubric-item"><span class="rubric-check">${r.addressed?'✅':'❌'}</span><div><div class="rubric-criterion">${r.criterion}</div><div class="rubric-notes">${r.notes}</div></div></div>`; html+=`</div>`; }
+  if (a.next_session_focus) html+=`<div class="next-focus"><h3>${t('next_focus_title')}</h3><p>${a.next_session_focus}</p></div>`;
+  html+=`<div style="padding-bottom:80px"><button class="btn btn-primary" onclick="goTo('screen-setup')">${t('practice_again')}</button></div>`;
+  el.innerHTML = html;
+}
+function fmtSecs(s) { return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`; }
+
+// ══════════════════════════════════════════════
+// MARCELA
+// ══════════════════════════════════════════════
+const marcelaState = { open: false, messages: [], loading: false, bubbleTimer: null, currentBubble: null };
+
+// Show a random speech bubble
+function showMarcelaBubble() {
+  const msgs = currentLang==='es' ? STRINGS.es.bubble_messages_es : STRINGS.en.bubble_messages_en;
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  const slot = document.getElementById('marcela-bubble-slot');
+
+  // Remove existing bubble
+  if (marcelaState.currentBubble) {
+    marcelaState.currentBubble.remove();
+    marcelaState.currentBubble = null;
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'marcela-bubble';
+  bubble.innerHTML = `<div class="bubble-name">Marcela</div><div>${msg}</div><span class="bubble-close" onclick="dismissBubble(event)">✕</span>`;
+  bubble.addEventListener('click', (e) => {
+    if (e.target.classList.contains('bubble-close')) return;
+    dismissBubble(e);
+    openPanel();
+  });
+  slot.appendChild(bubble);
+  marcelaState.currentBubble = bubble;
+
+  // Avatar bounce
+  const avatar = document.getElementById('marcela-avatar');
+  avatar.classList.add('bounce');
+  setTimeout(() => avatar.classList.remove('bounce'), 600);
+
+  // Auto-dismiss after 8s
+  setTimeout(() => {
+    if (marcelaState.currentBubble === bubble) dismissBubble(null, bubble);
+  }, 8000);
+}
+
+function dismissBubble(e, bubbleEl) {
+  if (e) e.stopPropagation();
+  const b = bubbleEl || marcelaState.currentBubble;
+  if (!b) return;
+  b.classList.add('bubble-fade-out');
+  setTimeout(() => { b.remove(); if (marcelaState.currentBubble===b) marcelaState.currentBubble=null; }, 250);
+}
+
+// Schedule random bubbles
+function scheduleBubble() {
+  clearTimeout(marcelaState.bubbleTimer);
+  if (marcelaState.open) return;
+  const delay = 12000 + Math.random() * 18000; // 12–30s
+  marcelaState.bubbleTimer = setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, delay);
+}
+
+// First bubble after 4s
+setTimeout(() => { showMarcelaBubble(); scheduleBubble(); }, 4000);
+
+function togglePanel() {
+  marcelaState.open ? closePanel() : openPanel();
+}
+
+function openPanel() {
+  marcelaState.open = true;
+  document.getElementById('marcela-panel').classList.add('open');
+  clearTimeout(marcelaState.bubbleTimer);
+  if (marcelaState.currentBubble) dismissBubble(null, marcelaState.currentBubble);
+
+  if (marcelaState.messages.length === 0) {
+    addMsgToPanel('marcela', t('marcela_greeting'));
+    marcelaState.messages.push({ role: 'assistant', content: t('marcela_greeting') });
+  }
+
+  renderQuickChips();
+  setTimeout(() => { document.getElementById('panel-input').focus(); scrollPanelBottom(); }, 100);
+}
+
+function closePanel() {
+  marcelaState.open = false;
+  document.getElementById('marcela-panel').classList.remove('open');
+  scheduleBubble();
+}
+
+function renderQuickChips() {
+  const chips = currentLang==='es' ? STRINGS.es.chips_es : STRINGS.en.chips_en;
+  const el = document.getElementById('quick-chips');
+  if (marcelaState.messages.length > 2) { el.innerHTML=''; return; } // hide after conversation starts
+  el.innerHTML = chips.map(c => `<button class="chip" onclick="sendChip('${c}')">${c}</button>`).join('');
+}
+
+function sendChip(text) {
+  document.getElementById('panel-input').value = text;
+  sendToMarcela();
+}
+
+function addMsgToPanel(role, content) {
+  const el = document.getElementById('panel-messages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.textContent = content;
+  el.appendChild(div);
+  scrollPanelBottom();
+  return div;
+}
+
+function showTyping() {
+  const el = document.getElementById('panel-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg typing'; div.id = 'typing-indicator';
+  div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  el.appendChild(div); scrollPanelBottom(); return div;
+}
+
+function scrollPanelBottom() {
+  const el = document.getElementById('panel-messages');
+  el.scrollTop = el.scrollHeight;
+}
+
+function handlePanelKey(e) {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendToMarcela(); }
+}
+
+async function sendToMarcela() {
+  const input = document.getElementById('panel-input');
+  const text = input.value.trim();
+  if (!text || marcelaState.loading) return;
+  input.value = '';
+
+  addMsgToPanel('user', text);
+  marcelaState.messages.push({ role: 'user', content: text });
+
+  // Hide quick chips once user has spoken
+  document.getElementById('quick-chips').innerHTML = '';
+
+  marcelaState.loading = true;
+  document.getElementById('panel-send-btn').disabled = true;
+  const typing = showTyping();
+
+  try {
+    const res = await fetch('/api/marcela', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: marcelaState.messages, lang: currentLang })
+    });
+    const data = await res.json();
+    typing.remove();
+    if (data.error) throw new Error(data.error);
+    const reply = data.reply;
+    addMsgToPanel('marcela', reply);
+    marcelaState.messages.push({ role: 'assistant', content: reply });
+  } catch(err) {
+    typing.remove();
+    addMsgToPanel('marcela', currentLang==='es' ? 'Ups, algo salió mal. Intenta de nuevo.' : 'Oops, something went wrong. Try again.');
+  }
+
+  marcelaState.loading = false;
+  document.getElementById('panel-send-btn').disabled = false;
+  document.getElementById('panel-input').focus();
+}
+</script>
+</body>
+</html>
